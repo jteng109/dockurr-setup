@@ -1,0 +1,31 @@
+services:
+  windows:
+    image: dockurr/windows
+    container_name: windows
+    environment:
+      # VERSION: "11"              # Windows 11 Pro
+      RAM_SIZE: "8G"             # Leave 1GB for host system
+      CPU_CORES: "4"             # Use all 4 CPU cores
+      USERNAME: "usr"         # Default username
+      PASSWORD: "usr"          # Default password
+      DISK_SIZE: "64G"           # Default disk size
+      LANGUAGE: "English"        # Windows language
+      REGION: "en-US"
+      KEYBOARD: "en-US"
+    devices:
+      - /dev/kvm                 # KVM acceleration
+      - /dev/net/tun            # Network tunneling
+    cap_add:
+      - NET_ADMIN               # Network administration
+    ports:
+      - "8006:8006"             # Web-based viewer
+      - "3341:3389/tcp"         # RDP TCP
+      - "3342:3389/udp"         # RDP UDP
+    volumes:
+      - ./windows:/storage      # Persistent storage
+      - ./shared:/data          # Shared folder (optional)
+      - ./iso/win11x64.iso:/boot.iso # Custom iso boot, comment out and use env VERSION
+      - /etc/localtime:/etc/localtime:ro  # Sync time with host
+      - /etc/timezone:/etc/timezone:ro    # Sync timezone with host
+    restart: unless-stopped
+    stop_grace_period: 2m       # Graceful shutdown time 
